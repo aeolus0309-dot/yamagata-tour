@@ -1160,18 +1160,16 @@
             </button>
           </div>
         `;
-      } else if (stop.videoFile) {
-        videoAction.classList.remove('hidden');
-        videoAction.innerHTML = `
-          <div class="px-3 py-2 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-between text-xs text-slate-600">
-            <span class="flex items-center gap-1.5 font-medium"><span>🎞️</span> 亮點影片預留槽</span>
-            <span class="font-mono text-[11px] text-blue-600 font-semibold">${stop.videoFile}</span>
-          </div>
-        `;
-      } else {
-        videoAction.classList.add('hidden');
-        videoAction.innerHTML = '';
-      }
+     
+  } else if (stop.videoFile) {
+    videoAction.classList.remove('hidden');
+    videoAction.innerHTML = `
+      <video src="${stop.videoFile}" controls loop playsinline style="width: 100%; border-radius: 12px; object-fit: cover; margin-top: 8px;"></video>
+    `;
+  } else {
+    videoAction.classList.add('hidden');
+    videoAction.innerHTML = '';
+  }
 
       document.getElementById('card-tags').innerHTML = stop.tags.map(t => `
         <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80">#${t}</span>
