@@ -472,28 +472,6 @@
         </span>
       </div>
 
-      <!-- YouTube IFrame API Mount Container (Shown only for Day 4 Maiko highlight) -->
-      <div id="yt-maiko-wrapper" class="hidden absolute inset-0 z-10 bg-black flex flex-col">
-        <div id="yt-maiko-player" class="w-full h-full"></div>
-        <!-- Live Segment Status Badge -->
-        <div id="yt-segment-badge" class="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-600/90 text-white backdrop-blur-md shadow flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-          <span id="yt-segment-text">準備播放精華</span>
-        </div>
-        <!-- Close / Replay Overlay when ended -->
-        <div id="yt-ended-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center gap-3 text-white">
-          <p class="text-sm font-bold tracking-wide">✨ 舞子精華片段播放完畢</p>
-          <div class="flex items-center gap-2">
-            <button onclick="startMaikoHighlight()" class="px-4 py-1.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg transition active:scale-95">
-              ↻ 重播精華
-            </button>
-            <button onclick="closeMaikoPlayer()" class="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-medium transition">
-              返回封面
-            </button>
-          </div>
-        </div>
-      </div>
-
       <!-- Day & Time Badges -->
       <div id="card-top-badges" class="absolute top-3 left-3 z-20 flex items-center gap-2 pointer-events-none">
         <span id="card-day-badge" class="px-3 py-1 rounded-full text-xs font-bold tracking-wide text-white shadow-md bg-blue-600">DAY 1</span>
@@ -668,6 +646,7 @@
         desc: '春冬交織的絕妙時刻！船外是冷冽清新的山峽殘雪與瀑布，雙腳卻伸進暖呼呼的暖桌裡，悠閒欣賞如水墨畫般的兩岸絕景。',
         tags: ['春冬交織', '暖桌暖呼呼', '水墨雪景'],
         photo: 'day2_kotatsu.jpg', videoFile: 'day2_kotatsu.mp4',
+        youtubeId: 'H01ZZyGO91A', start: 70, end: 95,
         icon: '🚣', theme: 'kotatsu',
         mood: '❄️ 冷冽 × 暖桌溫馨',
         grad: 'linear-gradient(135deg, #93c5fd 0%, #e0f2fe 45%, #f59e0b 100%)'
@@ -689,6 +668,7 @@
         desc: '踏上一片純淨冰雪覆蓋的結冰湖面，親手在冰層鑽洞垂釣西太公魚！在冰天雪地中等待魚兒上鉤，驚奇感十足。',
         tags: ['冰雪驚奇', '冰上鑽洞', '西太公魚'],
         photo: 'day3_icefishing.jpg', videoFile: 'day3_icefishing.mp4',
+        youtubeId: 'N0jcHxk30NA', start: 103, end: 132,
         icon: '🎣', theme: 'ice',
         mood: '💎 冰雪寒冷 × 驚奇感',
         grad: 'linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #0369a1 100%)'
@@ -740,20 +720,19 @@
         x: 458, y: 656, category: '冬日玩雪・超稀有體驗',
         desc: '在遼闊純白的雪原上盡情玩雪、體驗山形冬季獨有的雪上活動，大人小孩都能玩得不亦樂乎！',
         tags: ['雪上體驗', '冬季限定'],
-        photo: 'day4_snowpark.jpg', icon: '⛄', theme: 'ice',
+        photo: 'day4_snowpark.jpg',
+        youtubeId: 'mvXOzEcCQ-o', start: 21, end: 45,
+        icon: '⛄', theme: 'ice',
         mood: '❄️ 純白雪原體驗',
         grad: 'linear-gradient(135deg, #dbeafe 0%, #60a5fa 100%)'
       },
       {
         day: 4, name: '特別活動：舞子會場演出', time: '晚宴特別安排',
         x: 530, y: 634, category: '晚宴高潮・華麗和風',
-        desc: '特別安排山形舞子蒞臨晚宴會場現場演出！點擊下方按鈕即可搶先欣賞《やまがた舞子 山形小唄》精華片段（0:15–0:17 ＋ 0:59–1:09 自動無縫跳接）。',
-        tags: ['山形舞子', '特別節目', '精華跳接'],
+        desc: '特別安排山形舞子蒞臨晚宴會場現場演出！搶先欣賞《やまがた舞子 山形小唄》精華片段（0:53–1:10）。',
+        tags: ['山形舞子', '特別節目', '精華片段'],
         photo: 'day4_maiko.jpg',
-        ytHighlight: {
-          videoId: 'zY267ZpRzjM',
-          title: 'やまがた舞子 山形小唄'
-        },
+        youtubeId: 'zY267ZpRzjM', start: 53, end: 70,
         icon: '👘', theme: 'maiko',
         mood: '🌸 華麗和風・舞子之夜',
         grad: 'linear-gradient(135deg, #fecdd3 0%, #be123c 55%, #f59e0b 100%)'
@@ -1069,7 +1048,6 @@
 
     function goToStop(index) {
       if (index < 0 || index >= stops.length) return;
-      closeMaikoPlayer();
       document.getElementById('return-toast').classList.add('hidden-toast');
       taiwanOrigin.setAttribute('opacity', '0');
       flightArcPath.setAttribute('opacity', '0');
@@ -1144,32 +1122,24 @@
         moodBadge.classList.add('hidden');
       }
 
-      // 渲染影片操作區塊（YouTube 精華跳接 vs 本機影片預留槽）
+      // 渲染影片操作區塊（YouTube 嵌入優先 vs 本機影片）
       const videoAction = document.getElementById('card-video-action');
-      if (stop.ytHighlight) {
+      if (stop.youtubeId) {
         videoAction.classList.remove('hidden');
         videoAction.innerHTML = `
-          <div class="p-3 rounded-2xl bg-gradient-to-r from-rose-50 via-amber-50 to-rose-50 border border-rose-200/80 flex flex-col gap-2">
-            <div class="flex items-center justify-between text-[11px] font-semibold text-rose-700">
-              <span>🎬 YouTube 精華自動跳接</span>
-              <span class="px-2 py-0.5 rounded-full bg-white text-rose-600 border border-rose-200">0:15–0:17 ＋ 0:59–1:09</span>
-            </div>
-            <button onclick="startMaikoHighlight()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
-              <span>▶</span>
-              <span>播放舞子精華片段</span>
-            </button>
+          <div style="position: relative; width: 100%; padding-bottom: 56.25%; border-radius: 12px; overflow: hidden; margin-top: 8px;">
+            <iframe src="https://www.youtube.com/embed/${stop.youtubeId}?start=${stop.start || 0}${stop.end ? `&end=${stop.end}` : ''}&autoplay=1&mute=1&rel=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
           </div>
         `;
-     
-  } else if (stop.videoFile) {
-    videoAction.classList.remove('hidden');
-    videoAction.innerHTML = `
-      <video src="${stop.videoFile}" controls loop playsinline style="width: 100%; border-radius: 12px; object-fit: cover; margin-top: 8px;"></video>
-    `;
-  } else {
-    videoAction.classList.add('hidden');
-    videoAction.innerHTML = '';
-  }
+      } else if (stop.videoFile) {
+        videoAction.classList.remove('hidden');
+        videoAction.innerHTML = `
+          <video src="${stop.videoFile}" controls loop playsinline style="width: 100%; border-radius: 12px; object-fit: cover; margin-top: 8px;"></video>
+        `;
+      } else {
+        videoAction.classList.add('hidden');
+        videoAction.innerHTML = '';
+      }
 
       document.getElementById('card-tags').innerHTML = stop.tags.map(t => `
         <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80">#${t}</span>
@@ -1179,9 +1149,7 @@
       const img = document.getElementById('card-photo');
       const fallback = document.getElementById('card-photo-fallback');
       document.getElementById('fallback-icon').textContent = stop.icon;
-      document.getElementById('fallback-label').textContent = stop.ytHighlight
-        ? `點擊下方播放《${stop.ytHighlight.title}》`
-        : `預留照片：${stop.photo}`;
+      document.getElementById('fallback-label').textContent = `預留照片：${stop.photo}`;
       fallback.style.background = stop.grad;
       fallback.style.opacity = '1';
       img.style.opacity = '0';
@@ -1197,123 +1165,6 @@
       img.src = stop.photo;
     }
 
-    // ==============================
-    // 7. YouTube IFrame API 無縫精華跳接播放器（0:15–0:17 ＋ 0:59–1:09）
-    // ==============================
-    let ytPlayer = null;
-    let ytApiReady = false;
-    let ytPollTimer = null;
-    let ytStage = 0; // 1 = 0:15~0:17, 2 = 0:59~1:09
-
-    // 動態載入 YouTube IFrame API
-    (function loadYouTubeAPI() {
-      const tag = document.createElement('script');
-      tag.src = 'https://www.youtube.com/iframe_api';
-      const firstScript = document.getElementsByTagName('script')[0];
-      firstScript.parentNode.insertBefore(tag, firstScript);
-    })();
-
-    window.onYouTubeIframeAPIReady = function () {
-      ytApiReady = true;
-    };
-
-    function startMaikoHighlight() {
-      stopAutoPlay();
-      const wrapper = document.getElementById('yt-maiko-wrapper');
-      const endedOverlay = document.getElementById('yt-ended-overlay');
-      const topBadges = document.getElementById('card-top-badges');
-      const moodBadge = document.getElementById('card-mood-badge');
-
-      wrapper.classList.remove('hidden');
-      endedOverlay.classList.add('hidden');
-      topBadges.classList.add('opacity-0');
-      moodBadge.classList.add('opacity-0');
-
-      ytStage = 1;
-      updateSegmentBadge('第一段：0:15 – 0:17');
-
-      if (!ytPlayer) {
-        if (!ytApiReady || typeof YT === 'undefined' || !YT.Player) {
-          updateSegmentBadge('播放器載入中...');
-          setTimeout(startMaikoHighlight, 400);
-          return;
-        }
-        ytPlayer = new YT.Player('yt-maiko-player', {
-          videoId: 'zY267ZpRzjM',
-          playerVars: {
-            autoplay: 1,
-            controls: 1,
-            rel: 0,
-            modestbranding: 1,
-            playsinline: 1,
-            start: 15
-          },
-          events: {
-            onReady: (e) => {
-              e.target.seekTo(15, true);
-              e.target.playVideo();
-              startYtPolling();
-            },
-            onStateChange: (e) => {
-              if (e.data === YT.PlayerState.PLAYING) {
-                startYtPolling();
-              }
-            }
-          }
-        });
-      } else {
-        ytPlayer.seekTo(15, true);
-        ytPlayer.playVideo();
-        startYtPolling();
-      }
-    }
-
-    function startYtPolling() {
-      if (ytPollTimer) clearInterval(ytPollTimer);
-      ytPollTimer = setInterval(() => {
-        if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
-        const t = ytPlayer.getCurrentTime();
-
-        // 第一段 0:15–0:17 結束，立即無縫跳轉至 0:59
-        if (ytStage === 1 && t >= 17) {
-          ytStage = 2;
-          ytPlayer.seekTo(59, true);
-          updateSegmentBadge('第二段：0:59 – 1:09');
-        }
-        // 第二段 0:59–1:09 結束，自動暫停並顯示重播按鈕
-        else if (ytStage === 2 && t >= 69) {
-          ytStage = 3;
-          ytPlayer.pauseVideo();
-          clearInterval(ytPollTimer);
-          ytPollTimer = null;
-          updateSegmentBadge('精華播放完畢');
-          document.getElementById('yt-ended-overlay').classList.remove('hidden');
-        }
-      }, 150);
-    }
-
-    function updateSegmentBadge(text) {
-      document.getElementById('yt-segment-text').textContent = text;
-    }
-
-    function closeMaikoPlayer() {
-      if (ytPollTimer) {
-        clearInterval(ytPollTimer);
-        ytPollTimer = null;
-      }
-      if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-        try { ytPlayer.pauseVideo(); } catch (_) {}
-      }
-      const wrapper = document.getElementById('yt-maiko-wrapper');
-      if (wrapper) wrapper.classList.add('hidden');
-      const topBadges = document.getElementById('card-top-badges');
-      const moodBadge = document.getElementById('card-mood-badge');
-      if (topBadges) topBadges.classList.remove('opacity-0');
-      if (moodBadge) moodBadge.classList.remove('opacity-0');
-    }
-
-    // ==============================
-    // 8. 簡報控制列與鍵盤支援
     // ==============================
     // 7. 簡報控制列與鍵盤支援
     // ==============================
