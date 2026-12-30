@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>山形鄉間 × 東北冬日體驗｜2027.03.04 – 03.08 互動路線圖</title>
+
+  <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --font-sans: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Noto Serif TC', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background: #dcebf5;
+      color: #1e293b;
+    }
+
+    .serif-title {
+      font-family: var(--font-serif);
+    }
+
+    /* Fullscreen SVG Map Stage */
+    #map-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #tohoku-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Ambient Atmosphere Overlay */
+    #atmosphere-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.theme-default #atmosphere-overlay {
+      opacity: 0.25;
+      background: radial-gradient(circle at 25% 20%, rgba(224, 242, 254, 0.4), transparent 65%);
+    }
+
+    body.theme-sunny #atmosphere-overlay {
+      opacity: 1;
+      background: radial-gradient(circle at 22% 20%, rgba(254, 215, 170, 0.52), rgba(251, 146, 60, 0.14) 48%, transparent 75%),
+                  linear-gradient(135deg, rgba(255, 247, 237, 0.35), rgba(254, 240, 138, 0.2));
+    }
+
+    body.theme-warm #atmosphere-overlay {
+      opacity: 0.85;
+      background: radial-gradient(circle at 30% 70%, rgba(253, 186, 116, 0.22), transparent 60%);
+    }
+
+    body.theme-kotatsu #atmosphere-overlay {
+      opacity: 1;
+      background: radial-gradient(circle at 42% 55%, rgba(251, 191, 36, 0.28), transparent 42%),
+                  radial-gradient(circle at 10% 12%, rgba(147, 197, 253, 0.42), transparent 55%),
+                  radial-gradient(circle at 90% 88%, rgba(186, 230, 253, 0.42), transparent 55%);
+    }
+
+    body.theme-ice #atmosphere-overlay {
+      opacity: 1;
+      background: radial-gradient(circle at 50% 15%, rgba(224, 242, 254, 0.62), rgba(56, 189, 248, 0.18) 52%, rgba(15, 23, 42, 0.14) 100%);
+    }
+
+    body.theme-festival #atmosphere-overlay {
+      opacity: 0.9;
+      background: radial-gradient(circle at 25% 25%, rgba(239, 68, 68, 0.16), transparent 55%),
+                  radial-gradient(circle at 75% 80%, rgba(245, 158, 11, 0.18), transparent 55%);
+    }
+
+    body.theme-maiko #atmosphere-overlay {
+      opacity: 1;
+      background: radial-gradient(circle at 78% 22%, rgba(225, 29, 72, 0.22), transparent 52%),
+                  radial-gradient(circle at 22% 82%, rgba(245, 158, 11, 0.24), transparent 52%);
+    }
+
+    body.theme-onsen #atmosphere-overlay {
+      opacity: 0.9;
+      background: radial-gradient(circle at 40% 60%, rgba(254, 243, 199, 0.35), transparent 55%),
+                  radial-gradient(circle at 80% 20%, rgba(167, 243, 208, 0.22), transparent 55%);
+    }
+
+    body.theme-departure #atmosphere-overlay {
+      opacity: 0.85;
+      background: radial-gradient(circle at 50% 40%, rgba(186, 230, 253, 0.35), rgba(14, 165, 233, 0.12) 60%, transparent 100%);
+    }
+
+    /* Particles Layer */
+    #particles-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      background: #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10px) translateX(0px); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.8; }
+      100% { transform: translateY(105vh) translateX(40px); opacity: 0; }
+    }
+
+    .sun-mote {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(253,186,116,0.45) 60%, transparent 100%);
+      animation: floatMote ease-in-out infinite;
+    }
+
+    @keyframes floatMote {
+      0%, 100% { transform: translateY(0) scale(0.9); opacity: 0.25; }
+      50% { transform: translateY(-28px) scale(1.18); opacity: 0.82; }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #f0f9ff;
+      transform: rotate(45deg);
+      box-shadow: 0 0 12px #38bdf8, 0 0 4px #ffffff;
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: rotate(45deg) scale(0.4); }
+      50% { opacity: 0.95; transform: rotate(45deg) scale(1.25); }
+    }
+
+    /* SVG Route Flow */
+    .route-bg-line {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.45);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .route-active-line {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 10 8;
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.45));
+      animation: dashFlow 18s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -360; }
+    }
+
+    .flight-arc {
+      fill: none;
+      stroke: #0ea5e9;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 10 9;
+      filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.6));
+    }
+
+    /* SVG Stop Nodes */
+    .svg-stop-node {
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .svg-stop-node:hover {
+      transform: scale(1.22);
+    }
+
+    .svg-stop-node.active-node {
+      transform: scale(1.42);
+    }
+
+    /* Onsen steam gentle animation */
+    .steam-path {
+      animation: steamRise 3.2s ease-in-out infinite;
+    }
+    @keyframes steamRise {
+      0%, 100% { transform: translateY(0px); opacity: 0.35; }
+      50% { transform: translateY(-4px); opacity: 0.78; }
+    }
+
+    /* Info Card Styling */
+    #info-card {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    #info-card.hidden-card {
+      opacity: 0;
+      transform: translateX(48px);
+      pointer-events: none;
+    }
+
+    @media (max-width: 767px) {
+      #info-card.hidden-card {
+        transform: translate(-50%, 48px);
+      }
+    }
+
+    /* Intro Overlay */
+    #intro-overlay {
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #intro-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .btn-launch {
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 12px 32px rgba(14, 165, 233, 0.4), 0 0 0 0 rgba(56, 189, 248, 0.5); }
+      50% { box-shadow: 0 16px 40px rgba(14, 165, 233, 0.58), 0 0 0 14px rgba(56, 189, 248, 0); }
+    }
+
+    /* Card scrollbar */
+    .card-scroll::-webkit-scrollbar { width: 5px; }
+    .card-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+
+    /* Return Banner Toast */
+    #return-toast {
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #return-toast.hidden-toast {
+      opacity: 0;
+      transform: translate(-50%, 24px);
+      pointer-events: none;
+    }
+
+    /* Floating BGM Toggle Button */
+    #bgm-toggle-btn {
+      position: fixed;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #bgm-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.96);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    }
+    #bgm-toggle-btn:active {
+      transform: scale(0.95);
+    }
+    #bgm-toggle-btn.is-playing {
+      color: #0369a1;
+      border-color: rgba(56, 189, 248, 0.72);
+      background: rgba(240, 249, 255, 0.92);
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.22);
+    }
+
+    @media (min-width: 1180px) {
+      #bgm-toggle-btn {
+        bottom: 18px;
+        right: 20px;
+      }
+    }
+    @media (min-width: 768px) and (max-width: 1179px) {
+      #bgm-toggle-btn {
+        top: 16px;
+        right: 16px;
+      }
+    }
+
+    /* Mobile Portrait RWD (max-width: 767px; desktop >= 768px untouched) */
+    @media (max-width: 767px) {
+      header {
+        max-width: calc(100vw - 4.75rem);
+        padding: 8px 12px !important;
+        gap: 8px !important;
+        border-radius: 16px !important;
+      }
+      header h1 {
+        font-size: 0.875rem !important;
+      }
+      header p {
+        font-size: 10px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #bgm-toggle-btn {
+        top: 16px;
+        right: 16px;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        font-size: 16px;
+      }
+      #bgm-label {
+        display: none;
+      }
+      #info-card {
+        top: auto !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: 98px !important;
+        width: 92vw !important;
+        max-width: 92vw !important;
+        max-height: 55vh !important;
+        border-radius: 20px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        transform: translateX(-50%);
+      }
+      #card-media-container {
+        height: 112px !important;
+      }
+      #fallback-icon {
+        font-size: 2.25rem !important;
+        margin-bottom: 4px !important;
+      }
+      #card-body-inner {
+        padding: 12px 14px !important;
+        gap: 8px !important;
+        overflow-y: visible !important;
+        flex: none !important;
+      }
+      #card-category {
+        font-size: 10px !important;
+        margin-bottom: 2px !important;
+      }
+      #card-title {
+        font-size: 1.05rem !important;
+        line-height: 1.3 !important;
+      }
+      #card-desc {
+        font-size: 12.5px !important;
+        line-height: 1.48 !important;
+      }
+      #card-video-action {
+        padding-top: 2px !important;
+      }
+      #card-video-action > div,
+      #card-video-action > video {
+        margin-top: 4px !important;
+      }
+      nav {
+        bottom: 12px !important;
+        width: calc(100vw - 1.5rem) !important;
+        padding: 7px 10px !important;
+        gap: 6px !important;
+      }
+      #return-toast {
+        bottom: 102px !important;
+        width: 90vw;
+        font-size: 12px !important;
+        padding: 10px 14px !important;
+      }
+    }
+  </style>
+</head>
+<body class="theme-default">
+
+  <!-- Built-in Illustrated Tohoku SVG Map -->
+  <div id="map-stage">
+    <svg id="tohoku-svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Soft Misty Blue Ocean Gradient -->
+        <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e3f0f8" />
+          <stop offset="50%" stop-color="#d2e6f3" />
+          <stop offset="100%" stop-color="#c3dced" />
+        </linearGradient>
+
+        <!-- Land Shadow Filter -->
+        <filter id="landShadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5d82a3" flood-opacity="0.18" />
+        </filter>
+
+        <!-- Glow Filter for Vehicle -->
+        <filter id="glowSoft" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <!-- Prefecture Fills (Japanese Magazine Pastel Palette) -->
+        <linearGradient id="prefAomori" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f8fafc" />
+          <stop offset="100%" stop-color="#eaf1f7" />
+        </linearGradient>
+        <linearGradient id="prefAkita" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fdfbf7" />
+          <stop offset="100%" stop-color="#f4efe6" />
+        </linearGradient>
+        <linearGradient id="prefYamagata" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fffaf5" />
+          <stop offset="100%" stop-color="#f9ede0" />
+        </linearGradient>
+        <linearGradient id="prefMiyagi" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f4faf7" />
+          <stop offset="100%" stop-color="#e3f1ea" />
+        </linearGradient>
+        <linearGradient id="prefBg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f3f5f7" />
+          <stop offset="100%" stop-color="#e8edf2" />
+        </linearGradient>
+      </defs>
+
+      <!-- Ocean Base -->
+      <rect x="-800" y="-600" width="2800" height="2200" fill="url(#oceanGrad)" />
+
+      <!-- Decorative Subtle Ocean Ripples -->
+      <g stroke="#ffffff" stroke-width="2" fill="none" opacity="0.55" stroke-linecap="round">
+        <path d="M 140 200 Q 170 190 200 200 T 260 200" />
+        <path d="M 100 420 Q 130 410 160 420 T 220 420" />
+        <path d="M 180 650 Q 210 640 240 650 T 300 650" />
+        <path d="M 920 260 Q 950 250 980 260 T 1040 260" />
+        <path d="M 960 520 Q 990 510 1020 520 T 1080 520" />
+        <path d="M 880 760 Q 910 750 940 760 T 1000 760" />
+        <path d="M 280 70 Q 310 60 340 70 T 400 70" />
+        <path d="M 780 95 Q 810 85 840 95 T 900 95" />
+      </g>
+
+      <!-- Sea Labels -->
+      <text x="195" y="340" fill="#6d94b3" font-size="18" font-weight="500" letter-spacing="10" opacity="0.65" writing-mode="tb" font-family="'Noto Serif TC', serif">日本海</text>
+      <text x="980" y="380" fill="#6d94b3" font-size="18" font-weight="500" letter-spacing="10" opacity="0.65" writing-mode="tb" font-family="'Noto Serif TC', serif">太平洋</text>
+
+      <!-- Tohoku 6 Prefectures Illustrated Silhouettes -->
+      <g id="prefectures" filter="url(#landShadow)" stroke="#d0dbe6" stroke-width="2" stroke-linejoin="round">
+        <!-- 青森縣 Aomori -->
+        <path id="pref-aomori" fill="url(#prefAomori)"
+          d="M 420,165 C 440,125 495,115 530,132 C 555,144 568,120 600,118 C 638,116 670,130 692,158 C 708,180 688,205 660,210 C 640,214 625,205 605,205 C 585,205 568,225 588,240 C 618,245 660,238 690,260 C 712,276 720,305 696,318 C 660,322 612,315 565,305 C 510,295 458,288 422,270 C 400,255 398,215 420,165 Z" />
+
+        <!-- 岩手縣 Iwate (Soft Background) -->
+        <path id="pref-iwate" fill="url(#prefBg)"
+          d="M 565,305 C 612,315 660,322 696,318 C 738,340 765,392 775,455 C 780,492 762,535 735,555 C 690,560 635,555 585,545 C 570,480 568,395 565,305 Z" />
+
+        <!-- 秋田縣 Akita -->
+        <path id="pref-akita" fill="url(#prefAkita)"
+          d="M 422,270 C 458,288 510,295 565,305 C 568,395 570,480 585,545 C 542,542 492,536 452,518 C 430,492 418,452 408,415 C 392,380 398,325 422,270 Z" />
+
+        <!-- 山形縣 Yamagata (Hero Prefecture) -->
+        <path id="pref-yamagata" fill="url(#prefYamagata)"
+          d="M 452,518 C 492,536 542,542 585,545 C 578,595 565,648 548,695 C 520,722 475,738 430,730 C 400,720 385,685 385,650 C 392,610 412,568 432,535 Z" />
+
+        <!-- 宮城縣 Miyagi -->
+        <path id="pref-miyagi" fill="url(#prefMiyagi)"
+          d="M 585,545 C 635,555 690,560 735,555 C 745,585 738,618 712,642 C 698,655 690,678 672,695 C 635,702 585,700 548,695 C 565,648 578,595 585,545 Z" />
+
+        <!-- 福島縣 Fukushima (Soft Background) -->
+        <path id="pref-fukushima" fill="url(#prefBg)"
+          d="M 430,730 C 475,738 520,722 548,695 C 585,700 635,702 672,695 C 690,725 698,768 682,812 C 635,832 545,838 470,828 C 430,818 415,785 430,730 Z" />
+      </g>
+
+      <!-- Minimal Prefecture Kanji Watermarks -->
+      <g font-family="'Noto Serif TC', serif" font-weight="700" text-anchor="middle" pointer-events="none">
+        <text x="530" y="248" font-size="28" fill="#64748b" opacity="0.28" letter-spacing="8">青森</text>
+        <text x="488" y="425" font-size="28" fill="#927556" opacity="0.28" letter-spacing="8">秋田</text>
+        <text x="678" y="440" font-size="26" fill="#94a3b8" opacity="0.24" letter-spacing="8">岩手</text>
+        <text x="482" y="625" font-size="30" fill="#c26b2d" opacity="0.32" letter-spacing="8">山形</text>
+        <text x="646" y="628" font-size="28" fill="#3a7d62" opacity="0.30" letter-spacing="8">宮城</text>
+        <text x="558" y="772" font-size="24" fill="#94a3b8" opacity="0.22" letter-spacing="8">福島</text>
+      </g>
+
+      <!-- Minimal Illustrated Decorative Icons (Mountains, Pines, Onsen Steam) -->
+      <g pointer-events="none" opacity="0.72">
+        <!-- Hakkoda / Iwate Snow Mountains -->
+        <g transform="translate(605, 198)">
+          <polygon points="0,24 16,0 32,24" fill="#cbd5e1" />
+          <polygon points="10,9 16,0 22,9 18,12 14,10" fill="#ffffff" />
+        </g>
+        <g transform="translate(648, 385)">
+          <polygon points="0,28 20,0 40,28" fill="#cbd5e1" />
+          <polygon points="12,11 20,0 28,11 22,14 17,12" fill="#ffffff" />
+        </g>
+        <!-- Gassan / Zao Mountain near Yamagata -->
+        <g transform="translate(465, 580)">
+          <polygon points="0,26 18,0 36,26" fill="#e2d5c5" />
+          <polygon points="11,10 18,0 25,10 20,13 15,11" fill="#ffffff" />
+        </g>
+        <!-- Pine Trees -->
+        <g transform="translate(692, 578)" fill="#529e7d">
+          <polygon points="6,0 0,10 12,10" />
+          <polygon points="6,6 0,17 12,17" />
+        </g>
+        <g transform="translate(432, 345)" fill="#78a68a">
+          <polygon points="6,0 0,10 12,10" />
+          <polygon points="6,6 0,17 12,17" />
+        </g>
+        <!-- Onsen Steam Illustration (Yunohama & Kaminoyama) -->
+        <g transform="translate(405, 540)" stroke="#ea580c" stroke-width="2" fill="none" stroke-linecap="round">
+          <path class="steam-path" d="M 4 16 Q 0 10 4 4" />
+          <path class="steam-path" style="animation-delay:0.8s" d="M 11 16 Q 7 10 11 4" />
+        </g>
+      </g>
+
+      <!-- Stylized Mini Taiwan Island (for Departure & Return Overview ONLY) -->
+      <g id="taiwan-origin" transform="translate(-140, 920)" opacity="0">
+        <path d="M 0,-36 C 16,-32 24,-10 18,16 C 12,32 -4,38 -12,24 C -22,6 -16,-26 0,-36 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5" />
+        <circle cx="-2" cy="-16" r="5" fill="#ef4444" />
+        <text x="28" y="-12" font-size="18" font-weight="700" fill="#1e293b" font-family="'Noto Sans TC', sans-serif">台北 TPE</text>
+        <text x="28" y="8" font-size="12" font-weight="500" fill="#64748b">BR122 出發</text>
+      </g>
+
+      <!-- Route Lines Container -->
+      <path id="route-bg" class="route-bg-line" d="" />
+      <path id="route-active" class="route-active-line" d="" />
+      <path id="flight-arc-path" class="flight-arc" d="" opacity="0" />
+
+      <!-- Stop Markers Group (Populated via JS) -->
+      <g id="stops-layer"></g>
+
+      <!-- Moving Vehicle (Bus / Plane) -->
+      <g id="vehicle-layer" filter="url(#glowSoft)" transform="translate(-500, -500)">
+        <circle cx="0" cy="0" r="21" fill="#ffffff" stroke="#2563eb" stroke-width="3" id="vehicle-ring" />
+        <text id="vehicle-emoji" x="0" y="7" text-anchor="middle" font-size="20">🚌</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Ambient Color Overlay -->
+  <div id="atmosphere-overlay"></div>
+
+  <!-- Dynamic Particles Layer -->
+  <div id="particles-layer"></div>
+
+  <!-- Top Left Floating Title Badge -->
+  <header class="fixed top-4 left-4 z-20 flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-lg">
+    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white text-lg shadow-md">
+      ❄️
+    </div>
+    <div>
+      <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight serif-title">山形鄉間 × 東北冬日體驗</h1>
+      <p class="text-[11px] sm:text-xs text-slate-500 font-medium">2027.03.04 – 03.08｜青森進・仙台出（5天4夜）</p>
+    </div>
+  </header>
+
+  <!-- Right Floating Info Card (Bottom sheet on Mobile) -->
+  <aside id="info-card" class="hidden-card fixed z-20 right-4 top-20 bottom-24 w-[360px] max-w-[calc(100vw-2rem)] md:w-[400px] rounded-3xl bg-white/92 border border-slate-200/90 shadow-2xl flex flex-col overflow-hidden">
+    <!-- Mobile Sheet Handle & Close Button (hidden on desktop >= 768px) -->
+    <div class="md:hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 w-10 h-1 rounded-full bg-white/80 shadow pointer-events-none"></div>
+    <button type="button" onclick="closeInfoCard()" aria-label="關閉卡片" class="md:hidden absolute top-2.5 right-2.5 z-30 w-7 h-7 rounded-full bg-slate-900/55 hover:bg-slate-900/75 text-white text-sm font-bold flex items-center justify-center backdrop-blur-sm transition active:scale-95">
+      ×
+    </button>
+
+    <!-- Photo / Video Box with Graceful Gradient Fallback -->
+    <div id="card-media-container" class="relative h-48 max-md:h-36 w-full shrink-0 overflow-hidden bg-slate-900">
+      <img id="card-photo" src="" alt="" class="w-full h-full object-cover transition-opacity duration-500 opacity-0" />
+      <div id="card-photo-fallback" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center transition-all duration-500">
+        <span id="fallback-icon" class="text-5xl mb-2 drop-shadow-sm">🏔️</span>
+        <span id="fallback-label" class="text-xs font-medium tracking-wider px-3 py-1 rounded-full bg-white/65 text-slate-700 backdrop-blur-sm border border-white/60">
+          預留照片：day1_warasse.jpg
+        </span>
+      </div>
+
+      <!-- Day & Time Badges -->
+      <div id="card-top-badges" class="absolute top-3 left-3 z-20 flex items-center gap-2 pointer-events-none">
+        <span id="card-day-badge" class="px-3 py-1 rounded-full text-xs font-bold tracking-wide text-white shadow-md bg-blue-600">DAY 1</span>
+        <span id="card-time-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/92 text-slate-700 backdrop-blur-sm shadow">14:20</span>
+      </div>
+
+      <!-- Atmosphere Mood Badge -->
+      <div id="card-mood-badge" class="hidden absolute bottom-3 right-3 z-20 px-3 py-1 rounded-full text-[11px] font-bold bg-white/92 backdrop-blur-md shadow-md border border-white text-slate-700 pointer-events-none">
+        ✨ 氛圍
+      </div>
+    </div>
+
+    <!-- Card Body -->
+    <div id="card-body-inner" class="p-5 flex-1 overflow-y-auto card-scroll flex flex-col gap-3">
+      <div>
+        <p id="card-category" class="text-xs font-semibold tracking-wider text-slate-400 uppercase mb-1">行程站點</p>
+        <h2 id="card-title" class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug serif-title">載入中...</h2>
+      </div>
+
+      <p id="card-desc" class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">介紹內容</p>
+
+      <!-- Highlight Video Action Box (Day 2 Strawberry, Day 2 Kotatsu, Day 3 Ice Fishing, Day 4 Maiko) -->
+      <div id="card-video-action" class="hidden pt-1"></div>
+
+      <div id="card-tags" class="flex flex-wrap gap-1.5 pt-1"></div>
+
+      <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span id="card-step-counter" class="font-semibold text-slate-700">1 / 19</span>
+        <span id="card-filename-hint" class="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded text-slate-500"></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Return Flight Complete Toast -->
+  <div id="return-toast" class="hidden-toast fixed bottom-24 left-1/2 -translate-x-1/2 z-30 px-6 py-3 rounded-2xl bg-slate-900/90 text-white backdrop-blur-md border border-white/20 shadow-2xl flex items-center gap-3 text-sm font-medium">
+    <span class="text-xl">🎉</span>
+    <span>BR117 啟程返回台北！感謝您參與 2027 東北冬日之旅簡報</span>
+  </div>
+
+  <!-- Bottom Floating Presentation Control Bar -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-2rem)] max-w-4xl px-3 py-2.5 rounded-2xl bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-2xl flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-1 overflow-x-auto max-w-full py-0.5">
+      <button onclick="jumpToDay(1)" data-day="1" class="day-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600">D1</button>
+      <button onclick="jumpToDay(2)" data-day="2" class="day-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600">D2</button>
+      <button onclick="jumpToDay(3)" data-day="3" class="day-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600">D3</button>
+      <button onclick="jumpToDay(4)" data-day="4" class="day-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600">D4</button>
+      <button onclick="jumpToDay(5)" data-day="5" class="day-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600">D5</button>
+    </div>
+
+    <div class="flex items-center gap-1.5 ml-auto">
+      <button onclick="prevStop()" title="上一步 (←)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95">
+        ← 上一步
+      </button>
+      <button id="btn-autoplay" onclick="toggleAutoPlay()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md transition active:scale-95 flex items-center gap-1.5">
+        <span id="autoplay-icon">▶</span>
+        <span id="autoplay-text">自動播放</span>
+      </button>
+      <button onclick="nextStop()" title="下一步 (→)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95">
+        下一步 →
+      </button>
+      <button onclick="replayDeparture()" title="重播台北起飛" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition active:scale-95">
+        ✈ 重播起飛
+      </button>
+    </div>
+  </nav>
+
+  <!-- Background Music Audio Element & Floating Toggle Button -->
+  <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
+  <button id="bgm-toggle-btn" type="button" onclick="toggleBgm()" aria-label="切換背景音樂" aria-pressed="false" title="切換背景配樂 (bgm.mp3)">
+    <span id="bgm-icon">🔇</span>
+    <span id="bgm-label">靜音</span>
+  </button>
+
+  <!-- Fullscreen Cover Overlay -->
+  <div id="intro-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900/75 via-blue-950/70 to-sky-900/75 backdrop-blur-md">
+    <div class="max-w-2xl w-full rounded-3xl p-8 sm:p-12 bg-white/10 border border-white/25 backdrop-blur-xl shadow-2xl text-white">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs sm:text-sm font-medium tracking-wider mb-6">
+        <span>2027.03.04 – 03.08</span>
+        <span class="opacity-60">|</span>
+        <span>5天4夜</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-bold leading-tight mb-4 serif-title drop-shadow-md">
+        山形鄉間 × 東北冬日體驗
+      </h1>
+      <p class="text-base sm:text-xl text-sky-100 font-light mb-8 tracking-wide">
+        青森進 ・ 仙台出｜台北桃園直飛啟程
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm text-white/90 mb-10">
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">🍓 暖陽採草莓</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">🚣 最上峽暖桌舟</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">🎣 冰上釣西太公魚</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">🥩 米澤牛饗宴</span>
+        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">👘 舞子演出</span>
+      </div>
+
+      <button onclick="startJourney()" class="btn-launch inline-flex items-center gap-3 px-9 py-4 rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 hover:from-sky-300 hover:to-blue-400 text-white text-lg font-bold tracking-wider transition transform hover:scale-105 active:scale-95 cursor-pointer">
+        <span>啟程</span>
+        <span class="text-2xl">✈</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // 1. 精簡版行程資料（移除未定項目與飯店名稱，保留地名與亮點影片槽位）
+    // ==============================
+    const DAY_COLORS = {
+      1: '#2563eb', // 青森藍
+      2: '#ea580c', // 暖陽橘
+      3: '#0284c7', // 冰晶藍
+      4: '#be123c', // 舞子胭脂紅
+      5: '#059669'  // 松島翠綠
+    };
+
+    const TAIPEI_PT = { x: -140, y: 920 };
+    const AOMORI_AIRPORT_PT = { x: 520, y: 215 };
+    const SENDAI_AIRPORT_PT = { x: 642, y: 678 };
+
+    const stops = [
+      // Day 1 (3/4)
+      {
+        day: 1, name: '青森機場（BR122 抵達）', time: '14:20 抵達',
+        x: 520, y: 215, category: '航班抵達・青森進',
+        desc: '搭乘長榮航空 BR122 航班從台北桃園飛抵日本東北北端「青森機場」，銀白色的東北冬日之旅正式啟程！',
+        tags: ['BR122', '青森機場', '東北啟程'],
+        photo: 'day1_airport.jpg', icon: '✈️', theme: 'default',
+        grad: 'linear-gradient(135deg, #bae6fd 0%, #2563eb 100%)'
+      },
+      {
+        day: 1, name: '睡魔之家 Wa・Rasse', time: '15:35 – 16:35',
+        x: 534, y: 185, category: '必訪景點・祭典文化',
+        desc: '近距離感受青森最具代表性的「睡魔祭」魅力，館內展示實際上陣遊行的巨大燈籠人偶，色彩與工藝極具震撼魄力。',
+        tags: ['青森睡魔祭', '巨大燈籠', '震撼必看'],
+        photo: 'day1_warasse.jpg', videoFile: 'aomori_nebuta.mp4',
+        icon: '🏮', theme: 'festival',
+        mood: '🏮 紅金祭典微光',
+        grad: 'linear-gradient(135deg, #1e293b 0%, #dc2626 100%)'
+      },
+      {
+        day: 1, name: '晚餐：青森市區居酒屋', time: '18:00 – 20:00',
+        x: 552, y: 192, category: '特色晚餐・津輕三味線',
+        desc: '品嚐青森在地海鮮與津輕鄉土料理，現場還有熱血沸騰的「津輕三味線」現場演奏，為第一晚注入滿滿熱情。',
+        tags: ['鄉土料理', '津輕三味線', '現場演奏'],
+        photo: 'day1_dinner.jpg',
+        youtubeId: 'rwlYm7aCka8', start: 20, end: 30,
+        icon: '🎸', theme: 'warm',
+        grad: 'linear-gradient(135deg, #451a03 0%, #d97706 100%)'
+      },
+      {
+        day: 1, name: '青森市區住宿', time: '20:10 入住',
+        x: 545, y: 202, category: '第1晚住宿・青森市',
+        desc: '入住祭典與海鮮之城青森市區，好好休息迎接翌日橫跨秋田與山形的豐富冬日行程。',
+        tags: ['第1晚住宿', '青森市區'],
+        photo: 'day1_hotel.jpg', icon: '🏨', theme: 'default',
+        grad: 'linear-gradient(135deg, #334155 0%, #0284c7 100%)'
+      },
+
+      // Day 2 (3/5)
+      {
+        day: 2, name: 'ハウスたかはし採草莓', time: '11:00',
+        x: 492, y: 468, category: '季節體驗・暖陽溫室',
+        desc: '在寒冷東北的溫室裡沐浴柔和金黃暖陽，空氣中瀰漫著香甜果香，親手現採鮮紅飽滿、多汁香甜的當季草莓！',
+        tags: ['暖陽感', '現採草莓', '甜蜜體驗'],
+        photo: 'day2_strawberry.jpg', videoFile: 'day2_strawberry.mp4',
+        icon: '🍓', theme: 'sunny',
+        mood: '☀️ 暖陽溫室風格',
+        grad: 'linear-gradient(135deg, #ffedd5 0%, #fb923c 55%, #f43f5e 100%)'
+      },
+      {
+        day: 2, name: '午餐：日本料理 福富', time: '12:15 – 13:15',
+        x: 486, y: 498, category: '精緻午餐・秋田名物',
+        desc: '品嚐日本三大烏龍麵之一、秋田名物「稻庭烏龍麵」在內的精緻鄉土料理，滑順彈牙又暖胃。',
+        tags: ['稻庭烏龍麵', '秋田鄉土料理'],
+        photo: 'day2_lunch.jpg', icon: '🍜', theme: 'warm',
+        grad: 'linear-gradient(135deg, #fef3c7 0%, #b45309 100%)'
+      },
+      {
+        day: 2, name: '最上峽芭蕉線「暖桌舟」', time: '15:00 – 16:00',
+        x: 462, y: 565, category: '冬日限定・絕景遊船',
+        desc: '春冬交織的絕妙時刻！船外是冷冽清新的山峽殘雪與瀑布，雙腳卻伸進暖呼呼的暖桌裡，悠閒欣賞如水墨畫般的兩岸絕景。',
+        tags: ['春冬交織', '暖桌暖呼呼', '水墨雪景'],
+        photo: 'day2_kotatsu.jpg', videoFile: 'day2_kotatsu.mp4',
+        youtubeId: 'H01ZZyGO91A', start: 70, end: 95,
+        icon: '🚣', theme: 'kotatsu',
+        mood: '❄️ 冷冽 × 暖桌溫馨',
+        grad: 'linear-gradient(135deg, #93c5fd 0%, #e0f2fe 45%, #f59e0b 100%)'
+      },
+      {
+        day: 2, name: '湯野濱溫泉', time: '17:50 入住',
+        x: 416, y: 568, category: '第2晚住宿・海邊溫泉',
+        desc: '前往坐擁日本海絕景的湯野濱溫泉區，眺望暮色海景，浸泡在溫潤名湯裡徹底放鬆身心。',
+        tags: ['第2晚住宿', '湯野濱溫泉', '日本海'],
+        photo: 'day2_hotel.jpg', icon: '♨️', theme: 'onsen',
+        mood: '♨️ 海邊溫泉療癒',
+        grad: 'linear-gradient(135deg, #1e3a8a 0%, #fb923c 100%)'
+      },
+
+      // Day 3 (3/6)
+      {
+        day: 3, name: '白森小國湖 冰上釣西太公魚', time: '11:15 – 12:45',
+        x: 412, y: 668, category: '超レア冬體驗・冰上活動',
+        desc: '踏上一片純淨冰雪覆蓋的結冰湖面，親手在冰層鑽洞垂釣西太公魚！在冰天雪地中等待魚兒上鉤，驚奇感十足。',
+        tags: ['冰雪驚奇', '冰上鑽洞', '西太公魚'],
+        photo: 'day3_icefishing.jpg', videoFile: 'day3_icefishing.mp4',
+        youtubeId: 'N0jcHxk30NA', start: 103, end: 132,
+        icon: '🎣', theme: 'ice',
+        mood: '💎 冰雪寒冷 × 驚奇感',
+        grad: 'linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #0369a1 100%)'
+      },
+      {
+        day: 3, name: '小國町（午餐）', time: '13:05 – 14:05',
+        x: 422, y: 662, category: '特色午餐・現釣現吃',
+        desc: '在小國町品嚐剛剛自己在冰上親手釣起來的西太公魚，享受最新鮮、最有成就感的戰利品午餐！',
+        tags: ['小國町', '戰利品料理', '現釣現吃'],
+        photo: 'day3_lunch.jpg', icon: '🍤', theme: 'warm',
+        grad: 'linear-gradient(135deg, #fef9c3 0%, #0ea5e9 100%)'
+      },
+      {
+        day: 3, name: '小國きんたけ工房', time: '14:35 – 15:35',
+        x: 432, y: 676, category: '農事體驗・山形山村',
+        desc: '走訪小國町特色栽培菇類工房，並親自體驗採收新鮮菇類的樂趣，感受純樸溫暖的山村風情。',
+        tags: ['栽培菇類', '採收體驗'],
+        photo: 'day3_mushroom.jpg', icon: '🍄', theme: 'default',
+        grad: 'linear-gradient(135deg, #d6d3d1 0%, #78716c 100%)'
+      },
+      {
+        day: 3, name: '晚餐：米澤市區餐廳（米澤牛）', time: '19:00 – 21:00',
+        x: 494, y: 702, category: '頂級晚餐・日本三大和牛',
+        desc: '整趟行程的美食高潮！頂級「米澤牛」華麗登場，細緻均勻的油花與入口即化的極致鮮甜，令人回味無窮。',
+        tags: ['頂級米澤牛', '日本三大和牛'],
+        photo: 'day3_beef.jpg', icon: '🥩', theme: 'warm',
+        grad: 'linear-gradient(135deg, #450a0a 0%, #b91c1c 100%)'
+      },
+      {
+        day: 3, name: '米澤市區住宿', time: '21:10 入住',
+        x: 504, y: 696, category: '第3晚住宿・米澤市',
+        desc: '下榻歷史底蘊深厚的山形南部城下町米澤市區，為明天精彩行程儲備滿滿體力。',
+        tags: ['第3晚住宿', '米澤市區'],
+        photo: 'day3_hotel.jpg', icon: '🏨', theme: 'default',
+        grad: 'linear-gradient(135deg, #1e293b 0%, #475569 100%)'
+      },
+
+      // Day 4 (3/7)
+      {
+        day: 4, name: '酒造資料館 東光酒藏', time: '10:40 – 11:10',
+        x: 502, y: 682, category: '銘酒見學・百年酒藏',
+        desc: '山形最具代表性的百年名酒藏見學，深入認識米澤傳統釀酒工藝與歷史文化，空氣中飄散迷人米麴香氣。',
+        tags: ['百年酒藏', '日本酒見學'],
+        photo: 'day4_sake.jpg', icon: '🍶', theme: 'default',
+        grad: 'linear-gradient(135deg, #f5f5f4 0%, #44403c 100%)'
+      },
+      {
+        day: 4, name: 'いいでどんでん平雪地公園', time: '13:00 – 14:30',
+        x: 458, y: 656, category: '冬日玩雪・超稀有體驗',
+        desc: '在遼闊純白的雪原上盡情玩雪、體驗山形冬季獨有的雪上活動，大人小孩都能玩得不亦樂乎！',
+        tags: ['雪上體驗', '冬季限定'],
+        photo: 'day4_snowpark.jpg',
+        youtubeId: 'mvXOzEcCQ-o', start: 21, end: 45,
+        icon: '⛄', theme: 'ice',
+        mood: '❄️ 純白雪原體驗',
+        grad: 'linear-gradient(135deg, #dbeafe 0%, #60a5fa 100%)'
+      },
+      {
+        day: 4, name: '特別活動：舞子會場演出', time: '晚宴特別安排',
+        x: 530, y: 634, category: '晚宴高潮・華麗和風',
+        desc: '特別安排山形舞子蒞臨晚宴會場現場演出！搶先欣賞《やまがた舞子 山形小唄》精華片段（0:53–1:10）。',
+        tags: ['山形舞子', '特別節目', '精華片段'],
+        photo: 'day4_maiko.jpg',
+        youtubeId: 'zY267ZpRzjM', start: 53, end: 70,
+        icon: '👘', theme: 'maiko',
+        mood: '🌸 華麗和風・舞子之夜',
+        grad: 'linear-gradient(135deg, #fecdd3 0%, #be123c 55%, #f59e0b 100%)'
+      },
+      {
+        day: 4, name: '上山溫泉', time: '16:15 入住',
+        x: 525, y: 626, category: '第4晚住宿・奧羽三樂鄉',
+        desc: '入住名湯「上山溫泉」地區，享受庭園景緻、溫潤美肌泉質與傳統日式款待之道。',
+        tags: ['第4晚住宿', '上山溫泉'],
+        photo: 'day4_hotel.jpg', icon: '♨️', theme: 'onsen',
+        mood: '♨️ 傳統名湯住宿',
+        grad: 'linear-gradient(135deg, #a7f3d0 0%, #0f766e 100%)'
+      },
+
+      // Day 5 (3/8)
+      {
+        day: 5, name: '松島島巡觀光船', time: '10:00 – 11:00',
+        x: 685, y: 625, category: '日本三景・絕景遊船',
+        desc: '乘船悠遊「日本三景」之一的松島灣，將點綴在湛藍海面上的大小島嶼絕景一次盡收眼底。',
+        tags: ['日本三景', '松島絕景'],
+        photo: 'day5_cruise.jpg', icon: '⛴️', theme: 'sunny',
+        mood: '☀️ 海風暖陽絕景',
+        grad: 'linear-gradient(135deg, #ccfbf1 0%, #0d9488 100%)'
+      },
+      {
+        day: 5, name: '五大堂散步＆烤魚板體驗', time: '11:00 – 12:30',
+        x: 692, y: 615, category: '散步美食・手作體驗',
+        desc: '漫步松島經典地標「五大堂」周邊，並親手體驗仙台名物「竹葉烤魚板」，現烤微焦香氣四溢。',
+        tags: ['五大堂', '烤魚板體驗'],
+        photo: 'day5_godaido.jpg', icon: '🍢', theme: 'default',
+        grad: 'linear-gradient(135deg, #d1fae5 0%, #059669 100%)'
+      },
+      {
+        day: 5, name: '午餐：松島海岸 たいかん亭', time: '12:30 – 13:30',
+        x: 682, y: 632, category: '告別午餐・海景餐廳',
+        desc: '一邊眺望開闊優雅的松島海景，一邊享用這趟五天四夜之旅的最後一頓豐盛海景午餐。',
+        tags: ['松島海景', '告別午餐'],
+        photo: 'day5_lunch.jpg', icon: '🦀', theme: 'warm',
+        grad: 'linear-gradient(135deg, #e0f2fe 0%, #0f766e 100%)'
+      },
+      {
+        day: 5, name: '仙台機場返台（BR117）', time: '16:15 起飛',
+        x: 642, y: 678, category: '圓滿返程・仙台出',
+        desc: '前往仙台機場搭乘長榮航空 BR117 航班（16:15 起飛）返回台北桃園，滿載東北冬日的雪景、美食與暖心回憶回家！',
+        tags: ['BR117', '仙台出', '圓滿返台'],
+        photo: 'day5_airport.jpg', icon: '✈️', theme: 'departure',
+        grad: 'linear-gradient(135deg, #0ea5e9 0%, #1e3a8a 100%)'
+      }
+    ];
+
+    // ==============================
+    // 2. 初始化 SVG 路線與站點節點
+    // ==============================
+    const svg = document.getElementById('tohoku-svg');
+    const stopsLayer = document.getElementById('stops-layer');
+    const routeBg = document.getElementById('route-bg');
+    const routeActive = document.getElementById('route-active');
+    const flightArcPath = document.getElementById('flight-arc-path');
+    const vehicleLayer = document.getElementById('vehicle-layer');
+    const vehicleRing = document.getElementById('vehicle-ring');
+    const vehicleEmoji = document.getElementById('vehicle-emoji');
+    const taiwanOrigin = document.getElementById('taiwan-origin');
+
+    // 建立完整背景路徑
+    const fullPathD = stops.map((s, i) => `${i === 0 ? 'M' : 'L'} ${s.x} ${s.y}`).join(' ');
+    routeBg.setAttribute('d', fullPathD);
+
+    // 繪製 23 個圓形編號站點
+    stops.forEach((s, idx) => {
+      const color = DAY_COLORS[s.day];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'svg-stop-node');
+      g.setAttribute('id', `svg-node-${idx}`);
+      g.setAttribute('transform', `translate(${s.x}, ${s.y})`);
+
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('r', '10');
+      circle.setAttribute('fill', '#ffffff');
+      circle.setAttribute('stroke', color);
+      circle.setAttribute('stroke-width', '2.8');
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('dy', '3.5');
+      txt.setAttribute('font-size', '9');
+      txt.setAttribute('font-weight', '700');
+      txt.setAttribute('fill', color);
+      txt.textContent = idx + 1;
+
+      g.appendChild(circle);
+      g.appendChild(txt);
+      g.addEventListener('click', () => {
+        stopAutoPlay();
+        tryAutoStartBgm();
+        goToStop(idx);
+      });
+      stopsLayer.appendChild(g);
+    });
+
+    // ==============================
+    // 3. 平滑 viewBox 鏡頭動畫引擎
+    // ==============================
+    let currentVB = { x: 0, y: 0, w: 1200, h: 900 };
+    let vbAnimId = null;
+
+    function animateViewBox(target, duration = 1100, onDone = null) {
+      if (vbAnimId) cancelAnimationFrame(vbAnimId);
+      const start = { ...currentVB };
+      const startTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const p = Math.min(elapsed / duration, 1);
+        // easeInOutCubic
+        const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+        currentVB.x = start.x + (target.x - start.x) * ease;
+        currentVB.y = start.y + (target.y - start.y) * ease;
+        currentVB.w = start.w + (target.w - start.w) * ease;
+        currentVB.h = start.h + (target.h - start.h) * ease;
+
+        svg.setAttribute('viewBox', `${currentVB.x} ${currentVB.y} ${currentVB.w} ${currentVB.h}`);
+
+        if (p < 1) {
+          vbAnimId = requestAnimationFrame(tick);
+        } else if (onDone) {
+          onDone();
+        }
+      }
+      vbAnimId = requestAnimationFrame(tick);
+    }
+
+    // ==============================
+    // 4. 台北起飛 & 仙台返台弧線動畫
+    // ==============================
+    let vehicleAnimId = null;
+
+    function setVehiclePos(x, y, isPlane = false) {
+      vehicleLayer.setAttribute('transform', `translate(${x}, ${y})`);
+      vehicleEmoji.textContent = isPlane ? '✈' : '🚌';
+      vehicleRing.setAttribute('stroke', isPlane ? '#0ea5e9' : DAY_COLORS[stops[Math.max(0, currentIndex)].day]);
+    }
+
+    function playDepartureFlight(onComplete) {
+      if (vehicleAnimId) cancelAnimationFrame(vehicleAnimId);
+      pauseActiveCardVideo();
+      resumeBgmAfterVideo();
+      document.getElementById('info-card').classList.add('hidden-card');
+      document.getElementById('return-toast').classList.add('hidden-toast');
+      applyThemeAndParticles('default');
+
+      taiwanOrigin.setAttribute('opacity', '1');
+      flightArcPath.setAttribute('opacity', '1');
+
+      // 拉遠顯示左下台灣到東北青森
+      animateViewBox({ x: -240, y: 60, w: 1200, h: 980 }, 750);
+
+      const start = TAIPEI_PT;
+      const end = AOMORI_AIRPORT_PT;
+      const ctrl = { x: 40, y: 310 };
+      const steps = 95;
+      let tStep = 0;
+
+      function flyTick() {
+        tStep += 1;
+        const t = tStep / steps;
+        const x = (1 - t) * (1 - t) * start.x + 2 * (1 - t) * t * ctrl.x + t * t * end.x;
+        const y = (1 - t) * (1 - t) * start.y + 2 * (1 - t) * t * ctrl.y + t * t * end.y;
+
+        // 動態繪製弧線
+        let d = `M ${start.x} ${start.y}`;
+        for (let i = 1; i <= tStep; i++) {
+          const ti = i / steps;
+          const xi = (1 - ti) * (1 - ti) * start.x + 2 * (1 - ti) * ti * ctrl.x + ti * ti * end.x;
+          const yi = (1 - ti) * (1 - ti) * start.y + 2 * (1 - ti) * ti * ctrl.y + ti * ti * end.y;
+          d += ` L ${xi} ${yi}`;
+        }
+        flightArcPath.setAttribute('d', d);
+        setVehiclePos(x, y, true);
+
+        if (tStep < steps) {
+          vehicleAnimId = requestAnimationFrame(flyTick);
+        } else {
+          // 抵達青森後，平滑隱藏台灣並推進東北全覽
+          setTimeout(() => {
+            taiwanOrigin.setAttribute('opacity', '0');
+            flightArcPath.setAttribute('opacity', '0');
+            if (onComplete) onComplete();
+          }, 350);
+        }
+      }
+
+      setTimeout(() => {
+        vehicleAnimId = requestAnimationFrame(flyTick);
+      }, 650);
+    }
+
+    function playReturnFlight() {
+      stopAutoPlay();
+      if (vehicleAnimId) cancelAnimationFrame(vehicleAnimId);
+      pauseActiveCardVideo();
+      resumeBgmAfterVideo();
+      document.getElementById('info-card').classList.add('hidden-card');
+      applyThemeAndParticles('departure');
+
+      taiwanOrigin.setAttribute('opacity', '1');
+      flightArcPath.setAttribute('opacity', '1');
+
+      animateViewBox({ x: -240, y: 120, w: 1260, h: 950 }, 850);
+
+      const start = SENDAI_AIRPORT_PT;
+      const end = TAIPEI_PT;
+      const ctrl = { x: 260, y: 980 };
+      const steps = 95;
+      let tStep = 0;
+
+      function flyTick() {
+        tStep += 1;
+        const t = tStep / steps;
+        const x = (1 - t) * (1 - t) * start.x + 2 * (1 - t) * t * ctrl.x + t * t * end.x;
+        const y = (1 - t) * (1 - t) * start.y + 2 * (1 - t) * t * ctrl.y + t * t * end.y;
+
+        let d = `M ${start.x} ${start.y}`;
+        for (let i = 1; i <= tStep; i++) {
+          const ti = i / steps;
+          const xi = (1 - ti) * (1 - ti) * start.x + 2 * (1 - ti) * ti * ctrl.x + ti * ti * end.x;
+          const yi = (1 - ti) * (1 - ti) * start.y + 2 * (1 - ti) * ti * ctrl.y + ti * ti * end.y;
+          d += ` L ${xi} ${yi}`;
+        }
+        flightArcPath.setAttribute('d', d);
+        setVehiclePos(x, y, true);
+
+        if (tStep < steps) {
+          vehicleAnimId = requestAnimationFrame(flyTick);
+        } else {
+          document.getElementById('return-toast').classList.remove('hidden-toast');
+        }
+      }
+
+      setTimeout(() => {
+        vehicleAnimId = requestAnimationFrame(flyTick);
+      }, 650);
+    }
+
+    // ==============================
+    // 5. 動態氛圍光暈與微粒特效
+    // ==============================
+    function applyThemeAndParticles(theme) {
+      document.body.className = `theme-${theme || 'default'}`;
+      const layer = document.getElementById('particles-layer');
+      layer.innerHTML = '';
+
+      if (theme === 'sunny') {
+        for (let i = 0; i < 20; i++) {
+          const el = document.createElement('div');
+          el.className = 'sun-mote';
+          const size = Math.random() * 30 + 14;
+          el.style.width = `${size}px`;
+          el.style.height = `${size}px`;
+          el.style.left = `${Math.random() * 95}%`;
+          el.style.top = `${Math.random() * 90}%`;
+          el.style.animationDuration = `${Math.random() * 4 + 4}s`;
+          el.style.animationDelay = `${Math.random() * 2}s`;
+          layer.appendChild(el);
+        }
+      } else if (theme === 'kotatsu') {
+        for (let i = 0; i < 24; i++) {
+          const el = document.createElement('div');
+          el.className = 'snowflake';
+          const size = Math.random() * 5 + 3;
+          el.style.width = `${size}px`;
+          el.style.height = `${size}px`;
+          el.style.left = `${Math.random() * 100}%`;
+          el.style.animationDuration = `${Math.random() * 5 + 6}s`;
+          el.style.animationDelay = `${Math.random() * 5}s`;
+          layer.appendChild(el);
+        }
+      } else if (theme === 'ice') {
+        for (let i = 0; i < 44; i++) {
+          const el = document.createElement('div');
+          el.className = 'snowflake';
+          const size = Math.random() * 6 + 3;
+          el.style.width = `${size}px`;
+          el.style.height = `${size}px`;
+          el.style.left = `${Math.random() * 100}%`;
+          el.style.animationDuration = `${Math.random() * 4 + 4.5}s`;
+          el.style.animationDelay = `${Math.random() * 4}s`;
+          layer.appendChild(el);
+        }
+        for (let i = 0; i < 16; i++) {
+          const sp = document.createElement('div');
+          sp.className = 'sparkle';
+          sp.style.left = `${Math.random() * 95}%`;
+          sp.style.top = `${Math.random() * 90}%`;
+          sp.style.animationDelay = `${Math.random() * 2.4}s`;
+          layer.appendChild(sp);
+        }
+      } else if (theme === 'maiko' || theme === 'festival') {
+        for (let i = 0; i < 18; i++) {
+          const sp = document.createElement('div');
+          sp.className = 'sparkle';
+          sp.style.background = '#fde68a';
+          sp.style.boxShadow = '0 0 12px #f59e0b, 0 0 6px #e11d48';
+          sp.style.left = `${Math.random() * 95}%`;
+          sp.style.top = `${Math.random() * 90}%`;
+          sp.style.animationDelay = `${Math.random() * 2.2}s`;
+          layer.appendChild(sp);
+        }
+      }
+    }
+
+    // ==============================
+    // 6. 切換站點與更新介紹卡
+    // ==============================
+    let currentIndex = -1;
+    let autoPlayTimer = null;
+    let isAutoPlaying = false;
+
+    function goToStop(index) {
+      if (index < 0 || index >= stops.length) return;
+      pauseActiveCardVideo();
+      resumeBgmAfterVideo();
+      tryAutoStartBgm();
+      document.getElementById('return-toast').classList.add('hidden-toast');
+      taiwanOrigin.setAttribute('opacity', '0');
+      flightArcPath.setAttribute('opacity', '0');
+
+      currentIndex = index;
+      const stop = stops[index];
+      const color = DAY_COLORS[stop.day];
+
+      applyThemeAndParticles(stop.theme);
+
+      // 更新發光已完成路線
+      const activeD = stops.slice(0, index + 1).map((s, i) => `${i === 0 ? 'M' : 'L'} ${s.x} ${s.y}`).join(' ');
+      routeActive.setAttribute('d', activeD);
+      routeActive.style.stroke = color;
+
+      // 高亮目前節點
+      document.querySelectorAll('.svg-stop-node').forEach((el, i) => {
+        el.classList.toggle('active-node', i === index);
+      });
+
+      // 更新 D1~D5 按鈕顏色
+      document.querySelectorAll('.day-btn').forEach(btn => {
+        const d = Number(btn.dataset.day);
+        if (d === stop.day) {
+          btn.style.background = DAY_COLORS[d];
+          btn.style.color = '#ffffff';
+        } else {
+          btn.style.background = '#f1f5f9';
+          btn.style.color = '#475569';
+        }
+      });
+
+      // 移動小巴士／飛機圖示
+      const isAirport = stop.theme === 'departure' || index === 0;
+      setVehiclePos(stop.x, stop.y, isAirport);
+
+      // 鏡頭平滑聚焦在目前站點（偏向左側一點，留空間給右側卡片）
+      const isMobile = window.innerWidth <= 767;
+      const vbW = isMobile ? 560 : 620;
+      const vbH = isMobile ? 520 : 460;
+      const offsetX = isMobile ? 0 : 120;
+      const offsetY = isMobile ? 95 : 0;
+
+      animateViewBox({
+        x: stop.x - vbW / 2 + offsetX,
+        y: stop.y - vbH / 2 + offsetY,
+        w: vbW,
+        h: vbH
+      }, 900);
+
+      // 更新右側卡片
+      const card = document.getElementById('info-card');
+      card.classList.remove('hidden-card');
+      card.style.borderColor = `${color}55`;
+
+      const dayBadge = document.getElementById('card-day-badge');
+      dayBadge.textContent = `DAY ${stop.day}`;
+      dayBadge.style.background = color;
+
+      document.getElementById('card-time-badge').textContent = stop.time;
+      document.getElementById('card-category').textContent = stop.category;
+      document.getElementById('card-title').textContent = stop.name;
+      document.getElementById('card-desc').textContent = stop.desc;
+      document.getElementById('card-step-counter').textContent = `${index + 1} / ${stops.length}`;
+      document.getElementById('card-filename-hint').textContent = stop.videoFile ? `${stop.videoFile}` : stop.photo;
+
+      const moodBadge = document.getElementById('card-mood-badge');
+      if (stop.mood) {
+        moodBadge.textContent = stop.mood;
+        moodBadge.classList.remove('hidden');
+      } else {
+        moodBadge.classList.add('hidden');
+      }
+
+      // 渲染影片操作區塊（YouTube 嵌入優先 vs 本機影片）
+      const videoAction = document.getElementById('card-video-action');
+      if (stop.youtubeId) {
+        videoAction.classList.remove('hidden');
+        videoAction.innerHTML = `
+          <div style="position: relative; width: 100%; padding-bottom: 56.25%; border-radius: 12px; overflow: hidden; margin-top: 8px;">
+            <iframe src="https://www.youtube.com/embed/${stop.youtubeId}?start=${stop.start || 0}${stop.end ? `&end=${stop.end}` : ''}&autoplay=1&mute=1&rel=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+        `;
+      } else if (stop.videoFile) {
+        videoAction.classList.remove('hidden');
+        videoAction.innerHTML = `
+          <video src="${stop.videoFile}" controls loop playsinline style="width: 100%; border-radius: 12px; object-fit: cover; margin-top: 8px;"></video>
+        `;
+        const videoEl = videoAction.querySelector('video');
+        if (videoEl) {
+          videoEl.addEventListener('play', pauseBgmForVideo);
+          videoEl.addEventListener('pause', resumeBgmAfterVideo);
+          videoEl.addEventListener('ended', resumeBgmAfterVideo);
+        }
+      } else {
+        videoAction.classList.add('hidden');
+        videoAction.innerHTML = '';
+      }
+      // 手機版切換站點時回到卡片頂端方便瀏覽
+      const cardEl = document.getElementById('info-card');
+      if (window.innerWidth <= 767 && cardEl) cardEl.scrollTop = 0;
+
+      document.getElementById('card-tags').innerHTML = stop.tags.map(t => `
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80">#${t}</span>
+      `).join('');
+
+      // 照片預留框 + 防破圖
+      const img = document.getElementById('card-photo');
+      const fallback = document.getElementById('card-photo-fallback');
+      document.getElementById('fallback-icon').textContent = stop.icon;
+      document.getElementById('fallback-label').textContent = `預留照片：${stop.photo}`;
+      fallback.style.background = stop.grad;
+      fallback.style.opacity = '1';
+      img.style.opacity = '0';
+
+      img.onload = () => {
+        img.style.opacity = '1';
+        fallback.style.opacity = '0';
+      };
+      img.onerror = () => {
+        img.style.opacity = '0';
+        fallback.style.opacity = '1';
+      };
+      img.src = stop.photo;
+    }
+
+    // ==============================
+    // 7. 全站背景音樂（bgm.mp3）淡入控制與影片避讓
+    // ==============================
+    const BGM_TARGET_VOLUME = 0.3;
+    const bgmAudio = document.getElementById('bgm-audio');
+    const bgmBtn = document.getElementById('bgm-toggle-btn');
+    const bgmIcon = document.getElementById('bgm-icon');
+    const bgmLabel = document.getElementById('bgm-label');
+
+    let bgmMutedByUser = false;
+    let bgmPausedForVideo = false;
+    let bgmFadeTimer = null;
+
+    if (bgmAudio) {
+      bgmAudio.volume = 0;
+    }
+
+    function updateBgmUI(isPlaying) {
+      if (!bgmBtn) return;
+      bgmBtn.classList.toggle('is-playing', isPlaying);
+      bgmBtn.setAttribute('aria-pressed', String(isPlaying));
+      bgmIcon.textContent = isPlaying ? '🎵' : '🔇';
+      bgmLabel.textContent = isPlaying ? '配樂開' : '靜音';
+    }
+
+    function clearBgmFade() {
+      if (bgmFadeTimer) {
+        clearInterval(bgmFadeTimer);
+        bgmFadeTimer = null;
+      }
+    }
+
+    function playBgmSmooth() {
+      if (!bgmAudio || bgmMutedByUser || bgmPausedForVideo) return;
+      clearBgmFade();
+
+      const rampVolume = () => {
+        clearBgmFade();
+        const step = BGM_TARGET_VOLUME / 24;
+        bgmFadeTimer = setInterval(() => {
+          if (bgmAudio.paused || bgmMutedByUser || bgmPausedForVideo) {
+            clearBgmFade();
+            return;
+          }
+          const nextVol = Math.min(BGM_TARGET_VOLUME, bgmAudio.volume + step);
+          bgmAudio.volume = nextVol;
+          if (nextVol >= BGM_TARGET_VOLUME) {
+            clearBgmFade();
+          }
+        }, 50);
+      };
+
+      if (!bgmAudio.paused) {
+        if (bgmAudio.volume < BGM_TARGET_VOLUME) rampVolume();
+        updateBgmUI(true);
+        return;
+      }
+
+      bgmAudio.volume = 0;
+      const playPromise = bgmAudio.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            updateBgmUI(true);
+            rampVolume();
+          })
+          .catch(() => {
+            updateBgmUI(false);
+          });
+      } else {
+        updateBgmUI(true);
+        rampVolume();
+      }
+    }
+
+    function pauseBgmImmediate() {
+      if (!bgmAudio) return;
+      clearBgmFade();
+      if (!bgmAudio.paused) {
+        bgmAudio.pause();
+      }
+      updateBgmUI(false);
+    }
+
+    function toggleBgm() {
+      if (!bgmAudio) return;
+      if (!bgmAudio.paused) {
+        bgmMutedByUser = true;
+        bgmPausedForVideo = false;
+        pauseBgmImmediate();
+      } else {
+        bgmMutedByUser = false;
+        bgmPausedForVideo = false;
+        playBgmSmooth();
+      }
+    }
+
+    function tryAutoStartBgm() {
+      if (bgmMutedByUser || bgmPausedForVideo) return;
+      if (bgmAudio && bgmAudio.paused) {
+        playBgmSmooth();
+      }
+    }
+
+    function pauseBgmForVideo() {
+      if (!bgmAudio || bgmMutedByUser) return;
+      if (!bgmAudio.paused) {
+        bgmPausedForVideo = true;
+        pauseBgmImmediate();
+      }
+    }
+
+    function resumeBgmAfterVideo() {
+      if (!bgmPausedForVideo) return;
+      bgmPausedForVideo = false;
+      if (!bgmMutedByUser) {
+        playBgmSmooth();
+      }
+    }
+
+    function pauseActiveCardVideo() {
+      const activeVideo = document.querySelector('#card-video-action video');
+      if (activeVideo && !activeVideo.paused) {
+        try { activeVideo.pause(); } catch (_) {}
+      }
+    }
+
+    function closeInfoCard() {
+      document.getElementById('info-card').classList.add('hidden-card');
+      pauseActiveCardVideo();
+      resumeBgmAfterVideo();
+    }
+
+    // ==============================
+    // 8. 簡報控制列與鍵盤支援
+    // ==============================
+    function startJourney() {
+      document.getElementById('intro-overlay').classList.add('fade-out');
+      tryAutoStartBgm();
+      playDepartureFlight(() => goToStop(0));
+    }
+
+    function replayDeparture() {
+      stopAutoPlay();
+      playDepartureFlight(() => goToStop(0));
+    }
+
+    function nextStop() {
+      if (currentIndex === stops.length - 1) {
+        playReturnFlight();
+        return;
+      }
+      goToStop(currentIndex + 1);
+    }
+
+    function prevStop() {
+      if (currentIndex > 0) goToStop(currentIndex - 1);
+    }
+
+    function jumpToDay(dayNum) {
+      stopAutoPlay();
+      const idx = stops.findIndex(s => s.day === dayNum);
+      if (idx !== -1) goToStop(idx);
+    }
+
+    function toggleAutoPlay() {
+      if (isAutoPlaying) {
+        stopAutoPlay();
+      } else {
+        isAutoPlaying = true;
+        document.getElementById('autoplay-icon').textContent = '⏸';
+        document.getElementById('autoplay-text').textContent = '暫停播放';
+        document.getElementById('btn-autoplay').classList.replace('bg-blue-600', 'bg-amber-500');
+        autoPlayTimer = setInterval(() => {
+          if (currentIndex < stops.length - 1) {
+            goToStop(currentIndex + 1);
+          } else {
+            playReturnFlight();
+          }
+        }, 4200);
+      }
+    }
+
+    function stopAutoPlay() {
+      isAutoPlaying = false;
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+      document.getElementById('autoplay-icon').textContent = '▶';
+      document.getElementById('autoplay-text').textContent = '自動播放';
+      document.getElementById('btn-autoplay').classList.replace('bg-amber-500', 'bg-blue-600');
+    }
+
+    // 鍵盤左右鍵 / 空白鍵
+    window.addEventListener('keydown', (e) => {
+      const introHidden = document.getElementById('intro-overlay').classList.contains('fade-out');
+      if (!introHidden) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        stopAutoPlay();
+        nextStop();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stopAutoPlay();
+        prevStop();
+      }
+    });
+  </script>
+</body>
+</html>
